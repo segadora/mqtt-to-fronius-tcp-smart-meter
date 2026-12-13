@@ -88,7 +88,7 @@ which generates the identical file.
 
 ## Building
 
-Requires Go 1.27+.
+Requires Go 1.27.5+.
 
 ```
 go mod tidy
