@@ -45,14 +45,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Oldest version we support (from go.mod) and the latest stable.
-        go: ["1.27.x", "stable"]
+        # Oldest version we support (exactly what go.mod requires) and
+        # the latest stable.
+        go: ["go.mod", "stable"]
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v7
         with:
-          go-version: ${{ matrix.go }}
+          go-version: ${{ matrix.go != 'go.mod' && matrix.go || '' }}
+          go-version-file: ${{ matrix.go == 'go.mod' && 'go.mod' || '' }}
           cache: true
 
       - name: go vet
