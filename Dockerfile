@@ -16,7 +16,7 @@ RUN CGO_ENABLED=0 go build -trimpath \
     -o /mqtt-to-fronius-tcp-smart-meter .
 
 # Runtime stage
-FROM alpine:3.19
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates
 COPY --from=build /mqtt-to-fronius-tcp-smart-meter /usr/local/bin/mqtt-to-fronius-tcp-smart-meter
 EXPOSE 502
