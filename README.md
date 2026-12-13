@@ -335,12 +335,10 @@ Docker base image up to date with weekly grouped pull requests.
 - Only function code 3 (Read Holding Registers) is implemented - this
   is all SunSpec needs, but if some other tool expects coils, discrete
   inputs, or input registers to be populated, those come back as zero.
-- This hasn't been tested against a physical Fronius inverter by the
-  author - the register map is verified against the official SunSpec
-  specification and cross-checked against a known-working community
-  implementation, but please verify carefully before relying on it for
-  anything safety-critical (e.g. export limiting tied to grid
-  compliance).
+- It runs in daily use against the author's own Fronius inverter, but
+  Fronius models and firmware versions differ - check the values your
+  inverter reads before relying on them for anything safety-critical
+  (e.g. export limiting tied to grid compliance).
 
 ## License
 
