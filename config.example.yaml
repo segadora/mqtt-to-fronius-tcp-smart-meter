@@ -1,0 +1,57 @@
+# Example configuration for mqtt-to-fronius-tcp-smart-meter.
+# Copy to config.yaml and adjust for your setup.
+#
+# One instance serves exactly one virtual meter. To emulate several
+# meters, run one instance per meter (each with its own IP or port).
+
+mqtt:
+  broker: "tcp://homeassistant.local:1883"
+  client_id: "mqtt-to-fronius-tcp-smart-meter"
+  username: "mqtt_user"
+  password: "mqtt_password"
+
+server:
+  # 0.0.0.0 = listen on all interfaces. Fronius commonly expects the
+  # standard Modbus port 502 - on Linux, binding to it usually requires
+  # root or a capability grant (see README).
+  host: "0.0.0.0"
+  port: 502
+
+# --- A three-phase whole-home meter -----------------------------------
+# For a single-phase device (e.g. a smart plug), set
+# phase_mode: single_phase and drop every *_l2/*_l3 source - only the
+# L1 fields are used then. See config.zigbee2mqtt-plug.yaml.
+meter:
+  name: "Whole Home"
+  unit_id: 1
+  phase_mode: three_phase
+  frequency: 50
+
+  voltage_l1:
+    topic: "homeassistant/sensor/grid_voltage_l1/state"
+  voltage_l2:
+    topic: "homeassistant/sensor/grid_voltage_l2/state"
+  voltage_l3:
+    topic: "homeassistant/sensor/grid_voltage_l3/state"
+
+  current_l1:
+    topic: "homeassistant/sensor/grid_current_l1/state"
+  current_l2:
+    topic: "homeassistant/sensor/grid_current_l2/state"
+  current_l3:
+    topic: "homeassistant/sensor/grid_current_l3/state"
+
+  power_l1:
+    topic: "homeassistant/sensor/grid_power_l1/state"
+  power_l2:
+    topic: "homeassistant/sensor/grid_power_l2/state"
+  power_l3:
+    topic: "homeassistant/sensor/grid_power_l3/state"
+
+  # Optional. Omit either if you don't have a matching sensor. A
+  # multiplier converts the published unit into SunSpec's (V/A/W/Wh) -
+  # e.g. 0.001 for milliamps or 1000 for kWh.
+  energy_export:
+    topic: "homeassistant/sensor/grid_energy_exported/state"
+  energy_import:
+    topic: "homeassistant/sensor/grid_energy_imported/state"

@@ -1,0 +1,60 @@
+version: 2
+
+project_name: mqtt-to-fronius-tcp-smart-meter
+
+before:
+  hooks:
+    - go test ./...
+
+builds:
+  - id: mqtt-to-fronius-tcp-smart-meter
+    main: .
+    binary: mqtt-to-fronius-tcp-smart-meter
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+      - arm
+    goarm:
+      - "7"
+    ignore:
+      - goos: darwin
+        goarch: arm
+      - goos: windows
+        goarch: arm
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  # release-please writes the release notes and CHANGELOG.md.
+  disable: true
+
+release:
+  # release-please already created the release - add artifacts to it
+  # and append the footer below to its notes.
+  mode: append
+  draft: false
+  prerelease: auto
+  footer: |
+    **Container image:** `ghcr.io/{{ .Env.GITHUB_REPOSITORY }}:{{ .Version }}`

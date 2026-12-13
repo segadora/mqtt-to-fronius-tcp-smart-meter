@@ -1,0 +1,16 @@
+[Unit]
+Description=MQTT to Fronius TCP Smart Meter (virtual SunSpec meter over Modbus TCP, fed by MQTT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/mqtt-to-fronius-tcp-smart-meter -config /etc/mqtt-to-fronius-tcp-smart-meter/config.yaml
+Restart=on-failure
+RestartSec=5
+# Binding to port 502 (<1024) without running as root:
+# AmbientCapabilities=CAP_NET_BIND_SERVICE
+User=mqtt-to-fronius-tcp-smart-meter
+
+[Install]
+WantedBy=multi-user.target

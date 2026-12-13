@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Z2M plug picker — mqtt-to-fronius-tcp-smart-meter</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <h1>Z2M plug picker</h1>
+  <p class="intro">
+    Connect to your Zigbee2MQTT, tick the plugs that meter power, and get a
+    ready-to-run <code>docker-compose.yml</code> for
+    <a href="https://github.com/segadora/mqtt-to-fronius-tcp-smart-meter">mqtt-to-fronius-tcp-smart-meter</a>
+    — one virtual meter per plug, for a Fronius inverter.
+  </p>
+
+  <section class="card">
+    <h2>1 · Connect to Zigbee2MQTT</h2>
+    <div class="row">
+      <label>Z2M address
+        <input id="z2m-url" type="text" placeholder="https://z2m.mithjem.dev" autocomplete="url">
+      </label>
+      <label>Auth token <span class="hint">(only if Z2M has <code>auth_token</code> set)</span>
+        <input id="z2m-token" type="password" autocomplete="off">
+      </label>
+      <button id="connect-btn">Connect</button>
+    </div>
+    <p id="status" class="status"></p>
+    <p class="hint">
+      Served over HTTPS, so the browser can only reach brokers over <code>wss://</code> —
+      put TLS in front of Z2M (reverse proxy or Z2M's own <code>ssl_cert</code>/<code>ssl_key</code>)
+      or use the manual entry below.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>2 · Settings for the generated file</h2>
+    <div class="grid">
+      <label>Z2M topic prefix
+        <input id="set-base-topic" type="text" value="zigbee2mqtt">
+      </label>
+      <label>MQTT broker (for the containers)
+        <input id="set-broker" type="text" placeholder="tcp://homeassistant.local:1883">
+      </label>
+      <label>MQTT username prefix <span class="hint">(each meter gets prefix&lt;number&gt;)</span>
+        <input id="set-username" type="text" placeholder="mqttuser" autocomplete="off">
+      </label>
+      <label>MQTT password prefix <span class="hint">(each meter gets prefix&lt;number&gt;)</span>
+        <input id="set-password" type="password" placeholder="mqttuser" autocomplete="off">
+      </label>
+      <label>Grid frequency
+        <select id="set-frequency">
+          <option value="50" selected>50 Hz</option>
+          <option value="60">60 Hz</option>
+        </select>
+      </label>
+      <label>First unit id
+        <input id="set-unit-start" type="number" min="1" max="247" value="1">
+      </label>
+      <label>macvlan subnet
+        <input id="set-subnet" type="text" value="192.168.15.0/24">
+      </label>
+      <label>Gateway
+        <input id="set-gateway" type="text" value="192.168.15.1">
+      </label>
+      <label>First container IP
+        <input id="set-ip-start" type="text" value="192.168.15.201">
+      </label>
+      <label>Parent interface
+        <input id="set-parent" type="text" placeholder="eth0">
+      </label>
+      <label class="wide">Meter image
+        <input id="set-image" type="text" value="ghcr.io/segadora/mqtt-to-fronius-tcp-smart-meter:latest">
+      </label>
+    </div>
+    <p class="hint">
+      Each meter needs its own MQTT user on the broker (that's what makes per-meter ACLs
+      possible) — create them there; this page only numbers them.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>3 · Your plugs</h2>
+    <div id="device-list" class="device-list">
+      <p class="hint">Connect above to list your plugs — or add friendly names by hand below.</p>
+    </div>
+    <div class="row">
+      <label class="grow">Add a friendly name by hand
+        <input id="manual-name" type="text" placeholder="kitchen_plug">
+      </label>
+      <button id="manual-add">Add manually</button>
+    </div>
+    <p class="hint" id="manual-count"></p>
+  </section>
+
+  <section class="card">
+    <h2>4 · Paste your current compose <span class="hint">(optional — to add plugs to it)</span></h2>
+    <textarea id="paste-compose" rows="10" spellcheck="false"
+      placeholder="Paste your existing docker-compose.yml here — its meter services are kept as-is and new plugs are merged in."></textarea>
+    <p id="paste-report" class="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>5 · Generate</h2>
+    <button id="generate-btn">Generate docker-compose.yml</button>
+    <p id="output-error" class="status error"></p>
+    <pre id="output" hidden></pre>
+    <div id="output-actions" class="row" hidden>
+      <button id="copy-btn">Copy</button>
+      <button id="download-btn">Download docker-compose.yml</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

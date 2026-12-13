@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+config.yaml
+docker-compose*.yml
+compose.yaml
+*.md
+mqtt-to-fronius-tcp-smart-meter
+*.service
+public
+test
+release-please-config.json
+.release-please-manifest.json
+CHANGELOG.md
+LICENSE

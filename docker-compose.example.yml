@@ -1,0 +1,83 @@
+# Example deployment for mqtt-to-fronius-tcp-smart-meter.
+#
+# Fully env-configured: no config.yaml mounted anywhere. A Fronius
+# inverter addresses a meter by IP address, and only one emulated
+# meter can live on a given IP - so each meter is its own container
+# with its own macvlan address.
+#
+# Each meter gets its OWN MQTT username/password (not one shared
+# user) - that is what makes per-meter ACLs possible on the broker.
+# Create the users there; this file only numbers them.
+
+networks:
+  lan:
+    driver: macvlan
+    driver_opts:
+      parent: eth0         # matches your host's real interface (from `ip a`)
+    ipam:
+      config:
+        - subnet: 192.168.15.0/24
+          gateway: 192.168.15.1
+
+services:
+  meter1:
+    image: ghcr.io/segadora/mqtt-to-fronius-tcp-smart-meter:latest
+    restart: unless-stopped
+    environment:
+      MQTT_BROKER: "tcp://192.168.1.10:1883"
+      MQTT_CLIENT_ID: "sunspec-mqtt-bridge"
+      MQTT_USERNAME: "mqttuser1"
+      MQTT_PASSWORD: "mqttuser1"
+
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "502"
+
+      METER_NAME: "Network Plug"
+      METER_UNIT_ID: "3"
+      METER_PHASE_MODE: "single_phase"
+      METER_FREQUENCY: "50"
+
+      VOLTAGE_L1_TOPIC: "zigbee2mqtt/network_power_plug"
+      VOLTAGE_L1_JSON_KEY: "voltage"
+      CURRENT_L1_TOPIC: "zigbee2mqtt/network_power_plug"
+      CURRENT_L1_JSON_KEY: "current"
+      POWER_L1_TOPIC: "zigbee2mqtt/network_power_plug"
+      POWER_L1_JSON_KEY: "power"
+      ENERGY_IMPORT_TOPIC: "zigbee2mqtt/network_power_plug"
+      ENERGY_IMPORT_JSON_KEY: "energy"
+      ENERGY_IMPORT_MULTIPLIER: "1000"   # kWh -> Wh
+    networks:
+      lan:
+        ipv4_address: 192.168.15.201
+
+  meter2:
+    image: ghcr.io/segadora/mqtt-to-fronius-tcp-smart-meter:latest
+    restart: unless-stopped
+    environment:
+      MQTT_BROKER: "tcp://192.168.1.10:1883"
+      MQTT_CLIENT_ID: "sunspec-mqtt-bridge2"
+      MQTT_USERNAME: "mqttuser2"
+      MQTT_PASSWORD: "mqttuser2"
+
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "502"
+
+      METER_NAME: "Whole Home"
+      METER_UNIT_ID: "4"
+      METER_PHASE_MODE: "three_phase"
+      METER_FREQUENCY: "50"
+
+      VOLTAGE_L1_TOPIC: "homeassistant/sensor/grid_voltage_l1/state"
+      VOLTAGE_L2_TOPIC: "homeassistant/sensor/grid_voltage_l2/state"
+      VOLTAGE_L3_TOPIC: "homeassistant/sensor/grid_voltage_l3/state"
+      CURRENT_L1_TOPIC: "homeassistant/sensor/grid_current_l1/state"
+      CURRENT_L2_TOPIC: "homeassistant/sensor/grid_current_l2/state"
+      CURRENT_L3_TOPIC: "homeassistant/sensor/grid_current_l3/state"
+      POWER_L1_TOPIC: "homeassistant/sensor/grid_power_l1/state"
+      POWER_L2_TOPIC: "homeassistant/sensor/grid_power_l2/state"
+      POWER_L3_TOPIC: "homeassistant/sensor/grid_power_l3/state"
+      ENERGY_IMPORT_TOPIC: "homeassistant/sensor/grid_energy_import/state"
+      ENERGY_EXPORT_TOPIC: "homeassistant/sensor/grid_energy_export/state"
+    networks:
+      lan:
+        ipv4_address: 192.168.15.202

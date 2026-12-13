@@ -1,0 +1,14 @@
+# Compiled binary
+/mqtt-to-fronius-tcp-smart-meter
+
+# Local config - almost certainly has real MQTT credentials in it;
+# commit config.example.yaml instead, never your real config.yaml
+config.yaml
+
+# Go build/test artifacts
+*.test
+*.out
+coverage.html
+
+# GoReleaser output
+/dist/

@@ -1,0 +1,54 @@
+# mqtt-to-fronius-tcp-smart-meter config for a Zigbee2MQTT smart plug.
+#
+# Based on this payload:
+#   {"child_lock":"UNLOCK","countdown":0,"current":1.07,"energy":1216.81,
+#    "indicator_mode":"off/on","last_seen":"...","linkquality":88,
+#    "power":191,"power_outage_memory":"on","state":"ON",
+#    "update":{...},"voltage":225}
+#
+# Zigbee2MQTT publishes this whole JSON blob to one topic per device:
+#   <base_topic>/<friendly_name>
+# (base_topic defaults to "zigbee2mqtt", friendly_name is whatever you
+# named the device in the Zigbee2MQTT frontend - check there for the
+# exact topic instead of guessing). Since all four values we need
+# (current, power, voltage, energy) live in that SAME JSON message, all
+# four value sources below point at the identical topic and just pick
+# a different json_key out of it.
+
+mqtt:
+  broker: "tcp://homeassistant.local:1883" # <-- adjust to your MQTT broker
+  client_id: "mqtt-to-fronius-tcp-smart-meter"
+  username: "mqtt_user"     # <-- adjust (or remove if no auth)
+  password: "mqtt_password" # <-- adjust (or remove if no auth)
+
+server:
+  host: "0.0.0.0"
+  port: 502
+
+meter:
+  name: "Smart Plug"
+  unit_id: 1
+  phase_mode: single_phase # a plug is one phase, not three
+  frequency: 50            # use 60 if you're on a 60Hz grid
+
+  voltage_l1:
+    topic: "zigbee2mqtt/smart_plug" # <-- replace "smart_plug" with your device's friendly_name
+    json_key: "voltage"             # payload's "voltage": 225 -> already Volts, no multiplier needed
+
+  current_l1:
+    topic: "zigbee2mqtt/smart_plug"
+    json_key: "current" # payload's "current": 1.07 -> already Amps, no multiplier needed
+
+  power_l1:
+    topic: "zigbee2mqtt/smart_plug"
+    json_key: "power" # payload's "power": 191 -> already Watts, no multiplier needed
+
+  # The plug's "energy" field (1216.81) is what it has consumed, i.e.
+  # imported energy - Zigbee2MQTT reports this in kWh, so it needs a
+  # x1000 multiplier to become Wh (what SunSpec expects). This plug
+  # doesn't measure anything being exported, so energy_export is
+  # simply omitted.
+  energy_import:
+    topic: "zigbee2mqtt/smart_plug"
+    json_key: "energy"
+    multiplier: 1000
